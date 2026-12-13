@@ -482,22 +482,58 @@
      (adresse/heures ET carte cadeau) au-delà de l'écran — contenu coupé à
      droite. Correctif : colonnes qui peuvent rétrécir (minmax/min-width:0),
      liens longs qui passent à la ligne, et titres/« 100 $ » réduits.
-     Ordinateur et tablette (plus de 860 px) : aucun changement. */
+     Ordinateur et tablette (plus de 860 px) : aucun changement.
+
+     Renforcement (13 déc., retour du propriétaire : « de plus en plus gros ») :
+     intégré dans la page d'accueil du .ca, le catalogue ne fait qu'environ
+     306 px de large sur un téléphone de 390 px (marges du thème WordPress).
+     À cette largeur, des titres de 19 px, un « 100 $ » de 34 px et le titre
+     du hero de 36 px paraissent énormes. Réduction plus forte ci-dessous,
+     vérifiée à 306 px et 390 px : titres des deux sections ≤17 px, texte
+     ≤14 px, « 100 $ » ≤28 px, boutons pleine largeur, marges ≤16 px, et
+     hero/titres de sections proportionnés à 306 px. */
   @media (max-width:860px){
     html,body{overflow-x:hidden;max-width:100%}
-    .wrap{padding-left:16px;padding-right:16px}
-    .visit{grid-template-columns:minmax(0,1fr)}
-    .visit>*,.split>*,.services>*,.vedettes>*,.grid>*,.foot-grid>*{min-width:0;max-width:100%}
-    .visit-card,.gift{padding:20px 18px;min-width:0;max-width:100%}
-    .visit-card h3,.gift h3{font-size:19px;overflow-wrap:break-word}
-    .gift{gap:8px}
-    .gift .amount{font-size:34px}
-    .gift p{font-size:15px}
-    .info-line{gap:10px;font-size:15px}
-    .info-line b{min-width:86px}
-    .info-line span,.info-line a{min-width:0;overflow-wrap:anywhere}
-    .visit-card .btn{max-width:100%;padding:12px 18px;font-size:14.5px;text-align:center}
+    .wrap{padding-left:12px;padding-right:12px}
     .btn{max-width:100%}
+
+    /* Hero et titres de sections proportionnés à un cadre de ~306 px */
+    .hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:26px;padding-bottom:26px}
+    .hero h1{font-size:27px}
+    .hero .lead{font-size:15px;margin:12px 0 18px}
+    .hero-ctas{gap:9px}
+    .hero-ctas .btn{flex:1 1 100%;min-height:44px;padding:10px 14px;font-size:14.5px}
+    .hero-points{gap:6px 18px;margin-top:18px;font-size:13.5px}
+    .hero-photo img{height:230px}
+    .hero-card{left:10px;right:10px;bottom:10px;padding:12px 14px}
+    .hero-card strong{font-size:16px}
+    .hero-card small{font-size:12.5px}
+    .hero-card .price b{font-size:20px}
+    .section{padding:36px 0}
+    .section-head{margin-bottom:20px}
+    .section-head h2{font-size:22px;margin:8px 0}
+    .section-head p{font-size:14.5px}
+    .kicker{font-size:11.5px;padding:5px 11px}
+    .promo h2{font-size:19px}
+    .promo p{font-size:14px}
+    .split h2{font-size:22px}
+    .guide h2{font-size:21px}
+    .guide{padding:22px 16px}
+
+    /* « Nous trouver » + carte cadeau : nettement plus petites */
+    .visit{grid-template-columns:minmax(0,1fr);gap:14px}
+    .visit>*,.split>*,.services>*,.vedettes>*,.grid>*,.foot-grid>*{min-width:0;max-width:100%}
+    .visit-card,.gift{padding:14px;min-width:0;max-width:100%;min-height:0}
+    .visit-card h3,.gift h3{font-size:17px;line-height:1.25;overflow-wrap:break-word}
+    .visit-card h3{margin-bottom:8px}
+    .gift{gap:6px}
+    .gift .tag{font-size:11px;padding:4px 10px}
+    .gift .amount{font-size:28px}
+    .gift p{font-size:14px;line-height:1.45}
+    .info-line{gap:8px;padding:8px 0;font-size:13.5px;line-height:1.45}
+    .info-line b{min-width:74px;flex:0 0 74px}
+    .info-line span,.info-line a{min-width:0;overflow-wrap:anywhere}
+    .visit-card .btn{display:flex;width:100%;flex:1 1 100%;min-height:44px;padding:10px 12px;font-size:14.5px;text-align:center}
     footer a{overflow-wrap:anywhere}
   }
 </style>
