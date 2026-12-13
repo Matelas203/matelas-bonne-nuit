@@ -460,6 +460,20 @@
   @media (max-width:420px){
     .size-btn{font-size:13px}
   }
+
+  /* ===== CELLULAIRE SEULEMENT — rien de collé à l'écran =====
+     L'en-tête (menu Vidéo, Matelas, Bases électriques, Guide d'achat,
+     Services, Nous trouver) défile avec la page au lieu de rester épinglé
+     en haut, et la barre Appeler/Itinéraire collée en bas est retirée :
+     l'écran entier sert à voir les produits. Sur ordinateur et tablette
+     (plus de 860 px), l'en-tête reste collant comme avant. */
+  @media (max-width:860px){
+    header.site{position:static}
+  }
+  @media (max-width:700px){
+    .callbar{display:none}
+    body{padding-bottom:0}
+  }
 </style>
 </head>
 <body>
