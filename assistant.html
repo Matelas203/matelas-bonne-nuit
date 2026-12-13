@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Assistant Bonne Nuit — prototype</title>
+<title>Assistant Bonne Nuit</title>
 <style>
   :root{
     --bg:#dfe7f2; --panel:#ffffff; --ink:#16233c; --muted:#54637c;
@@ -131,7 +131,7 @@
 </svg>
 
 <div class="wrap">
-  <div class="proto">Prototype — réponses tirées des informations du magasin</div>
+  <div class="proto">Réponses tirées des informations du magasin</div>
 
   <section class="card" aria-label="Assistant Bonne Nuit">
     <header>
@@ -392,6 +392,56 @@
       return "Au revoir, et bonne nuit! Pour toute question, appelez-nous au " + PHONE + ".";
     }
 
+    // Nouvelles questions fréquentes, ajoutées sans retirer ni modifier les
+    // anciennes. Elles passent avant les produits, les prix et la livraison
+    // générale pour qu'une question comme « garantie du Colorado » ou
+    // « délai de livraison » ne soit pas confondue avec un prix.
+
+    // 1. Reprise du vieux matelas. L'ancienne question « remplacer mon
+    // matelas » reste prioritaire quand elle est posée telle quelle.
+    if (has(t,[" ecocentre "," reprise "," reprenez "," reprendre "," reprends ",
+               " debarrasser "," debarrasse "," debarrassez "]) ||
+        (has(t,[" vieux matelas "," ancien matelas "]) &&
+         !has(t,[" remplacer "," changer "]))) {
+      return "Si vous n'êtes pas capable de l'envoyer à l'écocentre, nous pouvons vous rendre ce service lors de la livraison de votre nouveau matelas.";
+    }
+
+    // 2. Délai de livraison (avant la réponse générale sur la livraison gratuite)
+    if ((has(t,[" delai "," delais "]) && !has(t,[" retour"," rembour"," echange"])) ||
+        (has(t,[" livr"]) && has(t,[" quand "," combien de temps "," rapidement "," vite "," lendemain "]))) {
+      return "Si le matelas est en inventaire, la livraison peut se faire dès le lendemain. S'il faut le commander, comptez quelques jours de plus. La livraison est gratuite partout au Lac-Saint-Jean.";
+    }
+
+    // 3. Garantie
+    if (has(t,[" garantie "," garanties "," garanti "," garantis "," garantit "])) {
+      return "Nos matelas sont garantis 10 ans.";
+    }
+
+    // 4. Sommier avec un lit électrique
+    if (has(t,[" sommier "," sommiers "]) &&
+        has(t,[" electrique"," electriques"," ajustable"])) {
+      return "Non, pas besoin de sommier avec un lit électrique : la base ajustable remplace le sommier.";
+    }
+
+    // 5. Signaux du corps — s'ajoute en plus de l'ancienne question
+    // « Comment savoir s'il est temps de remplacer mon matelas ? », inchangée.
+    if (has(t,[" signaux "," signal "," symptomes "," symptome "]) ||
+        (has(t,[" corps "]) && has(t,[" envoie "," remplacer "," matelas "]))) {
+      return "Voici les signaux que votre corps vous envoie quand il est temps de remplacer votre matelas :\n" +
+        "✅ Vous vous réveillez avec des douleurs au dos, au cou ou aux hanches.\n" +
+        "✅ Vous dormez mieux à l'hôtel, en voyage ou dans un autre lit qu'à la maison.\n" +
+        "✅ Vous avez souvent trop chaud pendant la nuit, alors qu'avant ce n'était pas le cas.\n" +
+        "✅ Vous vous réveillez régulièrement vers 3 h, 4 h ou 5 h du matin sans raison apparente.\n" +
+        "✅ Vous devez changer de position constamment pour trouver une zone confortable.\n" +
+        "✅ Votre matelas présente un creux, un affaissement ou des bosses.\n" +
+        "✅ Vous sentez davantage les mouvements de votre partenaire pendant la nuit.\n" +
+        "✅ Vous vous levez fatigué même après plusieurs heures de sommeil.\n" +
+        "✅ Votre matelas a plus de 8 à 10 ans.\n" +
+        "✅ Vos allergies augmentent à cause de la poussière et des acariens accumulés.\n" +
+        "✅ Le soutien n'est plus aussi confortable qu'auparavant.\n" +
+        "✅ Vous éprouvez des engourdissements aux épaules, aux bras ou aux jambes pendant la nuit.";
+    }
+
     // Produit nommé (avec ou sans demande de prix)
     if (product) return productAnswer(product, sizeIdx);
 
@@ -460,10 +510,7 @@
     }
 
     // Retours
-    if (has(t,[" retour"," rembour"," echange"," echanger "," garantie "])){
-      if (has(t,[" garantie "]) && !has(t,[" retour"," rembour"," echange"])){
-        return UNKNOWN;
-      }
+    if (has(t,[" retour"," rembour"," echange"," echanger "])){
       return "Vous avez 30 jours pour un échange ou un retour. Les retours sont gratuits, et nous venons ramasser l'article à votre domicile.";
     }
 
@@ -568,7 +615,7 @@
     if (!soundOn || !("speechSynthesis" in window)) return;
     try{
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text.replace(/•/g,"").replace(/\n+/g," "));
+      var u = new SpeechSynthesisUtterance(text.replace(/[•✅]/g,"").replace(/\n+/g," "));
       u.lang = "fr-CA"; u.rate = 0.98;
       var voices = window.speechSynthesis.getVoices();
       var v = null;
