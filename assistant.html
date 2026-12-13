@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Assistant Bonne Nuit — prototype</title>
+<style>
+  :root{
+    --bg:#dfe7f2; --panel:#ffffff; --ink:#16233c; --muted:#54637c;
+    --navy:#14264a; --navy2:#1d3563; --amber:#f2b33d; --amber-ink:#3a2a05;
+    --bubble-bot:#eef2f9; --bubble-user:#1d4e9e; --line:#c9d4e6;
+    --ok:#177245; --closed:#b3261e; --chip:#ffffff;
+    --shadow:0 18px 45px rgba(16,32,64,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1222; --panel:#131f38; --ink:#edf2fb; --muted:#a9b8d2;
+      --navy:#0e1c38; --navy2:#16294f; --bubble-bot:#1b2c4e; --bubble-user:#2a63bd;
+      --line:#2b3f66; --chip:#1b2c4e; --shadow:0 18px 45px rgba(0,0,0,.5);
+      --ok:#4cc38a; --closed:#ff8a80;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:18px; line-height:1.5;
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding:16px 12px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;opacity:.5}
+  .wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px;position:relative}
+  .proto{
+    align-self:center;background:var(--amber);color:var(--amber-ink);
+    font-size:15px;font-weight:700;padding:6px 16px;border-radius:999px;text-align:center;
+  }
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;
+    padding:18px 20px;display:flex;align-items:center;gap:14px;
+  }
+  .moon{
+    flex:0 0 auto;width:56px;height:56px;border-radius:50%;
+    background:rgba(242,179,61,.16);display:grid;place-items:center;
+  }
+  header h1{font-size:26px;margin:0;line-height:1.15}
+  header .sub{font-size:16px;color:#c8d6f0;margin-top:2px}
+  .status{font-size:16px;font-weight:700;margin-top:4px}
+  .status .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+  .status.open{color:#7fe3ae}.status.open .dot{background:#2fbf71}
+  .status.shut{color:#ffb4ab}.status.shut .dot{background:#ff6b5e}
+  .head-actions{margin-left:auto;display:flex;flex-direction:column;gap:8px}
+  .icon-btn{
+    min-width:48px;min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.10);color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:15px;font-weight:700;padding:8px 12px;text-decoration:none;font-family:inherit;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.2)}
+  .icon-btn svg{width:22px;height:22px;flex:0 0 auto}
+  #chat{
+    padding:20px 18px 8px;display:flex;flex-direction:column;gap:14px;
+    height:min(52dvh,520px);min-height:320px;overflow-y:auto;scroll-behavior:smooth;
+  }
+  .msg{max-width:88%;padding:13px 17px;border-radius:18px;font-size:18px;white-space:pre-line;overflow-wrap:break-word}
+  .msg.bot{background:var(--bubble-bot);align-self:flex-start;border-bottom-left-radius:6px}
+  .msg.user{background:var(--bubble-user);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .msg a{color:inherit;font-weight:700}
+  .typing{align-self:flex-start;background:var(--bubble-bot);border-radius:18px;border-bottom-left-radius:6px;padding:14px 18px;display:none;gap:6px}
+  .typing.on{display:flex}
+  .typing span{width:9px;height:9px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}
+  .typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.typing span{animation:none}#chat{scroll-behavior:auto}}
+  .chips{padding:10px 18px 4px;display:flex;flex-wrap:wrap;gap:9px}
+  .chips p{width:100%;margin:2px 0 0;font-size:15px;color:var(--muted);font-weight:700}
+  .chip{
+    min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);
+    background:var(--chip);color:var(--ink);font-size:16.5px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--amber)}
+  .composer{
+    display:flex;gap:10px;padding:14px 18px 18px;align-items:stretch;
+  }
+  #q{
+    flex:1;min-width:0;min-height:56px;border:2px solid var(--line);border-radius:16px;
+    padding:12px 16px;font-size:18px;font-family:inherit;background:var(--panel);color:var(--ink);
+  }
+  #q:focus{outline:3px solid var(--amber);outline-offset:1px;border-color:transparent}
+  .big-btn{
+    min-width:56px;min-height:56px;border-radius:16px;border:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:17px;font-weight:800;font-family:inherit;padding:10px 16px;
+  }
+  #mic{background:var(--navy2);color:#fff}
+  #mic.listening{background:#b3261e;animation:pulse 1.2s infinite}
+  #mic:disabled{opacity:.45;cursor:not-allowed}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}50%{box-shadow:0 0 0 10px rgba(179,38,30,0)}}
+  #send{background:var(--amber);color:var(--amber-ink)}
+  .big-btn svg{width:24px;height:24px}
+  .hint{font-size:15px;color:var(--muted);text-align:center;margin:0;padding:0 10px}
+  .hint a{color:inherit;font-weight:700}
+  @media (max-width:560px){
+    body{padding:10px 8px calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    header{padding:14px 14px;gap:10px}
+    .moon{width:46px;height:46px}
+    header h1{font-size:21px}
+    header .sub{font-size:14px}
+    .status{font-size:14.5px}
+    .icon-btn{min-width:44px;min-height:44px;padding:6px 9px}
+    .icon-btn .lbl{display:none}
+    #chat{height:46dvh;min-height:280px;padding:16px 12px 6px}
+    .msg{max-width:92%;font-size:17px}
+    .chips,.composer{padding-left:12px;padding-right:12px}
+    .chip{font-size:15.5px;min-height:46px}
+    #send .lbl{display:none}
+    #send{min-width:56px}
+  }
+</style>
+</head>
+<body>
+<svg class="stars" aria-hidden="true" width="100%" height="100%">
+  <circle cx="6%" cy="10%" r="2" fill="#f2b33d"/><circle cx="90%" cy="7%" r="2.4" fill="#f2b33d"/>
+  <circle cx="16%" cy="82%" r="1.8" fill="#8fb0e8"/><circle cx="94%" cy="70%" r="2" fill="#8fb0e8"/>
+  <circle cx="3%" cy="48%" r="1.6" fill="#8fb0e8"/><circle cx="97%" cy="38%" r="1.6" fill="#f2b33d"/>
+</svg>
+
+<div class="wrap">
+  <div class="proto">Prototype — réponses tirées des informations du magasin</div>
+
+  <section class="card" aria-label="Assistant Bonne Nuit">
+    <header>
+      <div class="moon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8Z" fill="#f2b33d"/><path d="M18.6 3.2l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9Z" fill="#ffe1a1"/></svg>
+      </div>
+      <div>
+        <h1>Assistant Bonne Nuit</h1>
+        <div class="sub">Matelas Bonne Nuit · Dolbeau-Mistassini</div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="sound" type="button" aria-pressed="true" title="Couper ou remettre le son">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+          <span class="lbl" id="soundLbl">Son : oui</span>
+        </button>
+        <a class="icon-btn" href="tel:+14182760947" title="Appeler le magasin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+          <span class="lbl">418-276-0947</span>
+        </a>
+      </div>
+    </header>
+
+    <div id="chat" aria-live="polite" aria-label="Conversation"></div>
+    <div class="typing" id="typing" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div class="chips" id="chips">
+      <p>Questions fréquentes — touchez pour essayer :</p>
+    </div>
+
+    <form class="composer" id="form">
+      <input id="q" type="text" autocomplete="off" enterkeyhint="send"
+             placeholder="Écrivez votre question…" aria-label="Votre question">
+      <button class="big-btn" id="mic" type="button" title="Parler au micro" aria-label="Parler au micro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+      </button>
+      <button class="big-btn" id="send" type="submit">
+        <span class="lbl">Envoyer</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12 20 4l-4.5 16-3.8-6.2L4 12Z"/><path d="M11.7 13.8 20 4"/></svg>
+      </button>
+    </form>
+  </section>
+
+  <p class="hint" id="micHint">Vous pouvez écrire votre question ou toucher le micro pour la dire à voix haute.</p>
+  <p class="hint">Matelas Bonne Nuit · 1450, rue des Érables, Dolbeau-Mistassini · <a href="tel:+14182760947">418-276-0947</a></p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PHONE = "418-276-0947";
+  var UNKNOWN = "Je n'ai pas cette information. Appelez-nous au " + PHONE + ", on se fera un plaisir de vous répondre.";
+
+  /* ---------- Données du magasin (seule source de réponses) ---------- */
+  var SIZES = [
+    {key:"39", label:"Simple (39 po)"},
+    {key:"54", label:"Double (54 po)"},
+    {key:"60", label:"Queen (60 po)"},
+    {key:"80", label:"King (80 po)"}
+  ];
+  // prix taxes incluses, grandeurs 39 / 54 / 60 / 80 po
+  var PRODUCTS = [
+    ["Montcalm",[950,1250,1395,1750]], ["Promo spécial",[395,495,595,895]],
+    ["Romance",[595,695,795,1095]], ["Thundra",[595,695,795,1095]],
+    ["Sensation gel",[1050,1150,1250,1550]], ["Polysleep",[995,1250,1350,1595]],
+    ["Opéra",[950,1250,1350,1750]], ["Active gel",[1595,1695,1795,1895]],
+    ["Lavello",[1195,1495,1795,2195]], ["Vita Hybride",[1695,2095,2595,2895]],
+    ["Vita",[1795,2295,2395,2995]], ["Latex 4",[1895,2595,2695,3395]],
+    ["Colorado",[695,895,1095,1295]], ["Hybride Gel",[1295,1595,1795,2095]],
+    ["Foam",[295,350,395,450]], ["Expresso",[525,695,895,995]],
+    ["Aria",[850,1150,1395,1595]], ["Base de lit",[275,300,325,350]],
+    ["Boreale",[1695,2095,2595,2895]], ["Cartier",[950,1250,1395,1695]],
+    ["Everest",[1095,1395,1695,2095]], ["Flow 2",[795,995,1195,1295]],
+    ["Hybride Active",[1395,1595,1995,2395]], ["Hybride Latex",[1395,1595,1995,2395]],
+    ["Inspiration",[650,850,995,1195]], ["Luxor",[750,950,1195,1395]],
+    ["Parfait",[595,695,795,895]], ["Salomon",[695,895,1095,1295]],
+    ["Soleto",[1195,1495,1895,2195]], ["V 3",[1495,1795,1995,2295]],
+    ["Vanilla",[1195,1495,1695,1795]],
+    ["Liv It",[1695,1895,2095,2295],"lit électrique"],
+    ["Liv Position",[1495,1695,1895,1995],"lit électrique"],
+    ["Liv Well",[1995,2295,2495,2595],"lit électrique"],
+    ["Base ajustable électrique",[1495]], ["Lit électrique à 2 têtes",[2595]],
+    ["Oreiller Gel",[150]], ["Protège-matelas",[69]], ["Base en mélamine",[250]]
+  ];
+  var CITIES = ["dolbeau","mistassini","alma","roberval","saint-felicien","st-felicien","normandin",
+    "albanel","girardville","saint-prime","st-prime","peribonka","sainte-monique","saint-augustin",
+    "saint-stanislas","saint-edmond","saint-thomas","saint-eugene","saint-ludger","desbiens",
+    "metabetchouan","hebertville","saint-bruno","larouche","saint-gedeon","saint-henri","chambord",
+    "saint-francois","lac-bouchette","saint-andre","saint-methode","saint-ambroise","saguenay",
+    "chicoutimi","jonquiere","la baie","shipshaw","begin","saint-honore","saint-david","saint-charles",
+    "saint-nazaire","saint-leon","lac-saint-jean","lac saint-jean"];
+
+  // Heures par jour (0 = dimanche) : [ouverture, fermeture] en heures décimales
+  var HOURS = {0:[11,15],1:[9,17],2:[9,17],3:[9,17],4:[9,18],5:[9,17],6:[9,16]};
+  var DAY_NAMES = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  var HOLIDAYS = {"2026-12-25":"le 25 décembre","2027-01-01":"le 1er janvier"};
+
+  function fmtH(h){
+    var hh = Math.floor(h), mm = Math.round((h-hh)*60);
+    return mm ? hh + " h " + (mm<10?"0":"") + mm : hh + " h";
+  }
+  function money(n){ return n.toLocaleString("fr-CA") + " $"; }
+
+  function torontoNow(){
+    var parts = new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",
+      weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+    var o = {}; parts.forEach(function(p){ o[p.type]=p.value; });
+    var days = {Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6};
+    return {
+      day: days[o.weekday],
+      dateKey: o.year + "-" + o.month + "-" + o.day,
+      hour: (parseInt(o.hour,10)%24) + parseInt(o.minute,10)/60
+    };
+  }
+  function openState(){
+    var n = torontoNow();
+    if (HOLIDAYS[n.dateKey]) return {open:false, holiday:HOLIDAYS[n.dateKey], now:n};
+    var h = HOURS[n.day];
+    return {open: n.hour>=h[0] && n.hour<h[1], hours:h, now:n};
+  }
+  function weekHoursText(){
+    return "Nous sommes ouverts 7 jours sur 7 :\n" +
+      "• Lundi au mercredi : 9 h à 17 h\n" +
+      "• Jeudi : 9 h à 18 h\n" +
+      "• Vendredi : 9 h à 17 h\n" +
+      "• Samedi : 9 h à 16 h\n" +
+      "• Dimanche : 11 h à 15 h\n" +
+      "Fermé le 25 décembre 2026 et le 1er janvier 2027.";
+  }
+
+  /* ---------- Normalisation pour la recherche de mots-clés ---------- */
+  function norm(s){
+    return " " + s.toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/['’]/g," ").replace(/[^a-z0-9]+/g," ").trim() + " ";
+  }
+  function has(t, words){
+    for (var i=0;i<words.length;i++) if (t.indexOf(words[i])!==-1) return true;
+    return false;
+  }
+
+  var SORTED = PRODUCTS.slice().sort(function(a,b){ return norm(b[0]).length - norm(a[0]).length; });
+  function productByName(n){
+    for (var i=0;i<PRODUCTS.length;i++) if (PRODUCTS[i][0]===n) return PRODUCTS[i];
+    return null;
+  }
+  // Formulations raccourcies ou variantes d'écriture/de voix sans ambiguïté.
+  // Sans elles, ces questions retombaient sur la fourchette générique ou « je ne sais pas ».
+  var ALIASES = [
+    ["matelas promo","Promo spécial"],["le promo","Promo spécial"],["du promo","Promo spécial"],
+    ["prix promo","Promo spécial"],["matelas special","Promo spécial"],["le special","Promo spécial"],
+    ["du special","Promo spécial"],["v3","V 3"],["flow2","Flow 2"],["latex4","Latex 4"],
+    ["vanille","Vanilla"],["tundra","Thundra"],["espresso","Expresso"],["boreal","Boreale"],
+    ["poly sleep","Polysleep"],["sensation","Sensation gel"],
+    ["base ajustable","Base ajustable électrique"],
+    ["lit 2 tetes","Lit électrique à 2 têtes"],["2 tetes","Lit électrique à 2 têtes"],
+    ["deux tetes","Lit électrique à 2 têtes"],
+    ["live it","Liv It"],["live well","Liv Well"],["live position","Liv Position"]
+  ];
+  function findProduct(t){
+    for (var i=0;i<SORTED.length;i++){
+      var name = norm(SORTED[i][0]).trim();
+      // « c'est parfait » est une expression, pas le modèle Parfait :
+      // on ne le reconnaît qu'avec un contexte de modèle.
+      if (name==="parfait" && !has(t,[" matelas parfait "," modele parfait "," du parfait ",
+                                      " le parfait "," un parfait "])) continue;
+      if (t.indexOf(" " + name + " ") !== -1) return SORTED[i];
+      // nom sans le chiffre final (« latex », « flow », « v » trop court : ignoré)
+      var bare = name.replace(/\s+\d+$/,"");
+      if (bare.length>=4 && bare!==name && t.indexOf(" " + bare + " ") !== -1) return SORTED[i];
+    }
+    for (var j=0;j<ALIASES.length;j++){
+      if (t.indexOf(" " + ALIASES[j][0] + " ") !== -1) return productByName(ALIASES[j][1]);
+    }
+    return null;
+  }
+  function findSize(t){
+    // La première grandeur mentionnée gagne (« 39 ou 54 » = Simple),
+    // y compris en lettres (voix) et en dimensions compactes (« 60x80 » = Queen).
+    var options = [
+      [2,[" queen "," 60 "," soixante "," 60x80 "]],
+      [3,[" king "," 80 "," quatre vingts "," 76x80 "," 78x80 "]],
+      [1,[" double "," full "," 54 "," cinquante quatre "," 54x75 "]],
+      [0,[" simple "," twin "," 39 "," trente neuf "," 39x75 "]]
+    ];
+    var best = -1, bestAt = Infinity;
+    for (var i=0;i<options.length;i++){
+      for (var j=0;j<options[i][1].length;j++){
+        var at = t.indexOf(options[i][1][j]);
+        if (at!==-1 && at<bestAt){ bestAt = at; best = options[i][0]; }
+      }
+    }
+    return best;
+  }
+  function productAnswer(p, sizeIdx){
+    var name = p[0], prices = p[1], kind = p[2] ? " (" + p[2] + ")" : "";
+    if (prices.length === 1){
+      return "Le " + name + kind + " est à " + money(prices[0]) + ", taxes incluses.";
+    }
+    if (sizeIdx >= 0){
+      return "Le " + name + kind + " en " + SIZES[sizeIdx].label + " est à " +
+             money(prices[sizeIdx]) + ", taxes incluses. La livraison est gratuite partout au Lac-Saint-Jean.";
+    }
+    var lines = SIZES.map(function(s,i){ return "• " + s.label + " : " + money(prices[i]); });
+    return "Voici les prix du " + name + kind + ", taxes incluses :\n" + lines.join("\n") +
+           "\nLa livraison est gratuite partout au Lac-Saint-Jean.";
+  }
+  function sizeRangeAnswer(sizeIdx){
+    var vals = PRODUCTS.filter(function(p){ return p[1].length===4 && !p[2] && p[0]!=="Base de lit"; })
+                       .map(function(p){ return p[1][sizeIdx]; });
+    var min = Math.min.apply(null,vals), max = Math.max.apply(null,vals);
+    return "Nos matelas " + SIZES[sizeIdx].label + " vont de " + money(min) + " à " + money(max) +
+           ", taxes incluses, selon le modèle. Lequel vous intéresse? Dites-moi un nom de modèle — par exemple Foam, Romance, Colorado ou Polysleep — et je vous donne son prix exact.";
+  }
+  // Nom raccourci qui désigne plusieurs modèles (« hybride », « gel », « base »…) :
+  // on liste les modèles concernés avec leurs vrais prix plutôt qu'une fourchette générique.
+  function ambiguousAnswer(t, sizeIdx){
+    var groups = [
+      [" hybride ", "plusieurs modèles hybrides",
+        ["Vita Hybride","Hybride Gel","Hybride Active","Hybride Latex"]],
+      [" gel ", "plusieurs modèles Gel",
+        ["Sensation gel","Active gel","Hybride Gel","Oreiller Gel"]],
+      [" active ", "deux modèles Active", ["Active gel","Hybride Active"]],
+      [" liv ", "trois lits électriques Liv", ["Liv Position","Liv It","Liv Well"]],
+      [" base ", "plusieurs bases",
+        ["Base de lit","Base ajustable électrique","Base en mélamine"]]
+    ];
+    for (var i=0;i<groups.length;i++){
+      if (t.indexOf(groups[i][0])===-1) continue;
+      if (groups[i][0]===" base " && has(t,[" electrique "," electriques "])) return null;
+      var lines = groups[i][2].map(function(n){
+        var p = productByName(n), prices = p[1];
+        if (prices.length===1) return "• " + n + " : " + money(prices[0]);
+        if (sizeIdx>=0) return "• " + n + " : " + money(prices[sizeIdx]) +
+                               " en " + SIZES[sizeIdx].label;
+        return "• " + n + " : de " + money(Math.min.apply(null,prices)) +
+               " à " + money(Math.max.apply(null,prices)) + " selon la grandeur";
+      });
+      return "Nous avons " + groups[i][1] + ", taxes incluses :\n" + lines.join("\n") +
+             "\nLequel vous intéresse? Dites-moi son nom au complet et je vous donne le prix exact.";
+    }
+    return null;
+  }
+
+  /* ---------- Cerveau : réponses uniquement tirées des données ---------- */
+  function answer(raw){
+    var t = norm(raw);
+    var product = findProduct(t);
+    var sizeIdx = findSize(t);
+    var asksPrice = has(t,[" prix "," coute "," combien "," tarif "," $ "]);
+
+    if (has(t,[" bonjour "," salut "," allo "," bonsoir "," hey "]) && t.trim().split(" ").length<=4){
+      return "Bonjour et bienvenue chez Matelas Bonne Nuit! Posez-moi votre question sur nos matelas, nos heures, la livraison ou nos promotions.";
+    }
+    if (has(t,[" merci "])) return "Avec plaisir! Bonne nuit, et au plaisir de vous voir en magasin au 1450, rue des Érables, à Dolbeau-Mistassini.";
+    if (has(t,[" au revoir "," bye "," bonne journee "," bonne soiree "])){
+      return "Au revoir, et bonne nuit! Pour toute question, appelez-nous au " + PHONE + ".";
+    }
+
+    // Produit nommé (avec ou sans demande de prix)
+    if (product) return productAnswer(product, sizeIdx);
+
+    // Nom raccourci ambigu (« hybride », « gel »…) avec demande de prix ou grandeur
+    if (asksPrice || sizeIdx>=0){
+      var ambiguous = ambiguousAnswer(t, sizeIdx);
+      if (ambiguous) return ambiguous;
+    }
+
+    // Prix d'une grandeur sans modèle. Les questions de prix par catégorie
+    // (lit électrique, oreiller, draps, livraison, promotions, retours) laissent
+    // passer vers leurs réponses plus bas au lieu de recevoir la fourchette des matelas.
+    var categoryPrice =
+      has(t,[" lit electrique"," lits electriques"," ajustable"," oreiller"," protege"," drap",
+             " retour"," rembour"," echange"]) ||
+      (sizeIdx<0 && has(t,[" livr"," promo"," promotion"," rabais"," solde"]));
+    if (asksPrice && !categoryPrice && sizeIdx>=0) return sizeRangeAnswer(sizeIdx);
+    if (asksPrice && !categoryPrice && has(t,[" matelas "])){
+      return "Nos matelas commencent à " + money(295) + " (le Foam en Simple 39 po), taxes incluses. " +
+             "Dites-moi la grandeur — Simple 39 po, Double 54 po, Queen 60 po ou King 80 po — ou un nom de modèle, et je vous donne les prix exacts.";
+    }
+    if (asksPrice && !categoryPrice) return UNKNOWN;
+
+    // Heures / ouvert
+    if (has(t,[" aujourd hui "," maintenant "," ouvert "," ouverte "," ouverts "," fermez "," ferme "," heures "," horaire "," dimanche "," samedi "," jeudi "])){
+      if (has(t,[" dimanche "]) && !has(t,[" aujourd hui "])){
+        return "Oui, nous sommes ouverts le dimanche, de 11 h à 15 h. Nous sommes ouverts 7 jours sur 7!";
+      }
+      if (has(t,[" heures "," horaire "]) && !has(t,[" aujourd hui "," maintenant "])){
+        return weekHoursText();
+      }
+      var st = openState(), n = st.now;
+      if (st.holiday){
+        return "Aujourd'hui, " + st.holiday + ", le magasin est fermé pour le congé des Fêtes. " + weekHoursText();
+      }
+      if (st.open){
+        return "Oui, nous sommes ouverts aujourd'hui (" + DAY_NAMES[n.day] + ") jusqu'à " + fmtH(st.hours[1]) +
+               ". Venez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
+      }
+      if (n.hour < st.hours[0]){
+        return "Pas encore : aujourd'hui (" + DAY_NAMES[n.day] + "), nous ouvrons à " + fmtH(st.hours[0]) +
+               " et fermons à " + fmtH(st.hours[1]) + ". Au plaisir de vous voir!";
+      }
+      var tomorrow = (n.day+1)%7, th = HOURS[tomorrow];
+      return "Nous sommes fermés pour aujourd'hui (" + DAY_NAMES[n.day] + ", " + fmtH(st.hours[0]) + " à " + fmtH(st.hours[1]) +
+             "). Nous rouvrons " + DAY_NAMES[tomorrow] + " à " + fmtH(th[0]) + ". Nous sommes ouverts 7 jours sur 7!";
+    }
+
+    // Livraison / villes
+    var city = null;
+    for (var i=0;i<CITIES.length;i++){ if (t.indexOf(" " + CITIES[i])!==-1){ city = CITIES[i]; break; } }
+    if (has(t,[" livr"," livraison "," expediez "," envoi "]) || city){
+      if (city && city!=="lac-saint-jean" && city!=="lac saint-jean"){
+        return "Oui! La livraison est gratuite partout au Lac-Saint-Jean, y compris dans votre secteur. " +
+               "Appelez-nous au " + PHONE + " pour les détails, ou passez en magasin au 1450, rue des Érables, à Dolbeau-Mistassini.";
+      }
+      return "Oui, la livraison est gratuite partout au Lac-Saint-Jean : Dolbeau-Mistassini, Alma, Roberval, Saint-Félicien, Normandin, Albanel et les environs.";
+    }
+
+    // Promotions
+    if (has(t,[" promo"," promotion "," special "," rabais "," solde "," taxe payee "," taxes payees "," aubaine "])){
+      return "Deux promotions en cours :\n" +
+        "• La taxe est payée jusqu'au 31 décembre 2026.\n" +
+        "• « Taxes payées » sur les oreillers, les draps et les protège-matelas du 10 au 15 décembre 2026, en magasin seulement.\n" +
+        "Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
+    }
+
+    // Retours
+    if (has(t,[" retour"," rembour"," echange"," echanger "," garantie "])){
+      if (has(t,[" garantie "]) && !has(t,[" retour"," rembour"," echange"])){
+        return UNKNOWN;
+      }
+      return "Vous avez 30 jours pour un échange ou un retour. Les retours sont gratuits, et nous venons ramasser l'article à votre domicile.";
+    }
+
+    // Lits électriques
+    if (has(t,[" lit electrique"," lits electriques"," ajustable"," base electrique"," releve"," tete et les jambes"," lit a 2 tetes "])){
+      return "Oui, nous offrons des lits électriques ajustables qui relèvent la tête, les jambes ou les deux — parfaits pour le confort et la détente.\n" +
+        "Quelques modèles, taxes incluses (39 / 54 / 60 / 80 po) :\n" +
+        "• Liv Position : 1 495 $ / 1 695 $ / 1 895 $ / 1 995 $\n" +
+        "• Liv It : 1 695 $ / 1 895 $ / 2 095 $ / 2 295 $\n" +
+        "• Liv Well : 1 995 $ / 2 295 $ / 2 495 $ / 2 595 $\n" +
+        "• Base ajustable électrique : 1 495 $\n" +
+        "• Lit électrique à 2 têtes : 2 595 $\n" +
+        "Dites-moi un modèle et une grandeur pour le prix exact, ou venez les essayer en magasin!";
+    }
+
+    // FAQ
+    if (has(t,[" mal de dos"," dos "," lombaire"," colonne "]) && has(t,[" mal "," douleur"," matelas"," choisir"," meilleur"," dos "])){
+      return "Pour le mal de dos, le meilleur matelas dépend de votre position de sommeil, de votre poids et du soutien recherché. " +
+        "En général, un matelas qui soutient bien la colonne vertébrale et réduit les points de pression aide à mieux dormir. " +
+        "Venez essayer nos modèles en magasin : on vous aidera à trouver le bon niveau de soutien.";
+    }
+    if (has(t,[" oreiller"]) && has(t,[" cou "," cervical"," douleur"," mal "," choisir"," quel "])){
+      return "Pour les douleurs au cou, le bon oreiller dépend de votre position de sommeil : il doit garder la tête et le cou bien alignés pour réduire les tensions cervicales. " +
+        "Notre Oreiller Gel est à 150 $, taxes incluses. Venez l'essayer en magasin!";
+    }
+    if (has(t,[" oreiller"])){
+      return "Nous avons des oreillers en magasin, dont l'Oreiller Gel à 150 $, taxes incluses. " +
+        "Et du 10 au 15 décembre 2026, les taxes sont payées sur les oreillers, en magasin seulement!";
+    }
+    if (has(t,[" protege matelas"," protege-matelas"," imperméable"," impermeable "])){
+      return "Oui, un protège-matelas est très utile : il protège contre l'humidité, les taches, la poussière et l'usure prématurée, et prolonge la vie du matelas. " +
+        "Le nôtre est à 69 $, taxes incluses. Du 10 au 15 décembre 2026, les taxes sont payées sur les protège-matelas, en magasin seulement!";
+    }
+    if (has(t,[" drap"])){
+      return "Oui, nous avons des draps en magasin. Du 10 au 15 décembre 2026, les taxes sont payées sur les draps, en magasin seulement. " +
+        "Pour les modèles et les prix, appelez-nous au " + PHONE + ".";
+    }
+    if (has(t,[" grandeur"," taille"," format"," simple "," double "," queen "," king "," twin "," full "])){
+      return "Nos matelas se font en quatre grandeurs :\n" +
+        "• Simple (39 po) : pour une personne\n" +
+        "• Double (54 po) : pour une personne qui veut plus d'espace\n" +
+        "• Queen (60 po) : le plus populaire pour les couples\n" +
+        "• King (80 po) : pour un maximum d'espace\n" +
+        "Dites-moi un modèle et je vous donne les prix par grandeur.";
+    }
+    if (has(t,[" dure combien"," duree de vie"," combien de temps dure"," longevite "])){
+      return "Un matelas de qualité dure en général de 8 à 10 ans, selon l'utilisation, le type de matelas et l'entretien.";
+    }
+    if (has(t,[" remplacer"," changer mon matelas"," vieux matelas"," affaissement"," affaisse"," use "])){
+      return "Il est souvent temps de remplacer un matelas quand il présente un affaissement visible, que le confort a diminué, " +
+        "que vous vous réveillez avec des douleurs, ou que vous dormez mieux ailleurs qu'à la maison.";
+    }
+    if (has(t,[" forte corpulence"," corpulent"," surpoids"," plus lourd"," personne lourde"," gros gabarit "])){
+      return "Oui, certains de nos modèles sont conçus pour offrir un soutien supérieur et une meilleure durabilité aux personnes de forte corpulence. " +
+        "Venez les essayer en magasin, on vous conseillera le bon modèle.";
+    }
+    if (has(t,[" essayer"," essai "," tester "])){
+      return "Bien sûr! Vous pouvez essayer les matelas en magasin pour comparer les niveaux de confort et de soutien. " +
+        "Nous sommes au 1450, rue des Érables, à Dolbeau-Mistassini, ouverts 7 jours sur 7.";
+    }
+    if (has(t,[" ou etes"," ou se trouve"," adresse"," situe"," magasin se trouve"," vous trouver"," directions"," itineraire "])){
+      return "Matelas Bonne Nuit est situé au 1450, rue des Érables, à Dolbeau-Mistassini (Québec). Téléphone : " + PHONE + ". Nous sommes ouverts 7 jours sur 7.";
+    }
+    if (has(t,[" telephone"," numero"," appeler"," contact"," courriel"," email "])){
+      return "Vous pouvez nous joindre au " + PHONE + ", ou passer en magasin au 1450, rue des Érables, à Dolbeau-Mistassini.";
+    }
+    if (has(t,[" acheter un matelas"," ou acheter"," magasin de matelas"," choix de matelas"," quels matelas"," vos matelas"," modeles "])){
+      return "Chez Matelas Bonne Nuit, à Dolbeau-Mistassini, vous trouverez matelas, oreillers, lits électriques, protège-matelas et draps. " +
+        "Nos matelas commencent à 295 $, taxes incluses, et la livraison est gratuite partout au Lac-Saint-Jean. " +
+        "Dites-moi un modèle ou une grandeur et je vous donne les prix!";
+    }
+    if (has(t,[" qui es tu"," ton nom"," comment tu t appelles"," robot "," intelligence artificielle "])){
+      return "Je suis l'Assistant Bonne Nuit, l'assistant du magasin Matelas Bonne Nuit à Dolbeau-Mistassini. " +
+        "Je réponds à partir des informations du magasin : produits, prix, heures, livraison et promotions.";
+    }
+
+    return UNKNOWN;
+  }
+
+  /* ---------- Interface ---------- */
+  var chat = document.getElementById("chat");
+  var typing = document.getElementById("typing");
+  var form = document.getElementById("form");
+  var input = document.getElementById("q");
+  var micBtn = document.getElementById("mic");
+  var micHint = document.getElementById("micHint");
+  var soundBtn = document.getElementById("sound");
+  var soundLbl = document.getElementById("soundLbl");
+  var soundOn = true;
+
+  function addMsg(text, who){
+    var d = document.createElement("div");
+    d.className = "msg " + who;
+    d.textContent = text;
+    chat.appendChild(d);
+    chat.scrollTop = chat.scrollHeight;
+    return d;
+  }
+
+  /* Voix de sortie */
+  function speak(text){
+    if (!soundOn || !("speechSynthesis" in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text.replace(/•/g,"").replace(/\n+/g," "));
+      u.lang = "fr-CA"; u.rate = 0.98;
+      var voices = window.speechSynthesis.getVoices();
+      var v = null;
+      for (var i=0;i<voices.length;i++){
+        if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("fr-ca")===0){ v=voices[i]; break; }
+      }
+      if (!v) for (var j=0;j<voices.length;j++){
+        if (voices[j].lang && voices[j].lang.toLowerCase().indexOf("fr")===0){ v=voices[j]; break; }
+      }
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    soundLbl.textContent = soundOn ? "Son : oui" : "Son : non";
+    var waves = soundBtn.querySelector(".waves");
+    if (waves) waves.style.opacity = soundOn ? "1" : "0.25";
+    if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  });
+
+  var busy = false, queue = [];
+  function ask(text){
+    text = (text||"").trim();
+    if (!text) return;
+    addMsg(text, "user");
+    queue.push(text);
+    if (!busy) next();
+  }
+  function next(){
+    var text = queue.shift();
+    if (text === undefined){ busy = false; return; }
+    busy = true;
+    typing.classList.add("on");
+    chat.scrollTop = chat.scrollHeight;
+    setTimeout(function(){
+      typing.classList.remove("on");
+      var reply = answer(text);
+      addMsg(reply, "bot");
+      speak(reply);
+      next();
+    }, 550);
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = input.value; input.value = "";
+    ask(v);
+    input.focus();
+  });
+
+  var SUGGESTIONS = [
+    "Quel matelas pour le mal de dos?",
+    "Êtes-vous ouverts aujourd'hui?",
+    "Livrez-vous à Alma?",
+    "Quel est le prix d'un Queen?",
+    "Avez-vous des lits électriques?",
+    "Quelles sont vos promotions?",
+    "Prix du matelas Colorado",
+    "Votre politique de retour?"
+  ];
+  var chips = document.getElementById("chips");
+  SUGGESTIONS.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = s;
+    b.addEventListener("click", function(){ ask(s); });
+    chips.appendChild(b);
+  });
+
+  /* Micro : reconnaissance vocale fr-CA si disponible */
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Rec){
+    micBtn.disabled = true;
+    micBtn.title = "Micro non disponible sur cet appareil";
+    micHint.textContent = "Le micro n'est pas disponible sur cet appareil ou ce navigateur — écrivez votre question ci-dessus, ça fonctionne aussi bien.";
+  } else {
+    var rec = null, listening = false;
+    micBtn.addEventListener("click", function(){
+      if (listening && rec){ rec.stop(); return; }
+      rec = new Rec();
+      rec.lang = "fr-CA";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = function(){
+        listening = true;
+        micBtn.classList.add("listening");
+        micHint.textContent = "Je vous écoute… parlez maintenant.";
+      };
+      rec.onresult = function(ev){
+        var said = ev.results[0][0].transcript;
+        input.value = "";
+        ask(said);
+      };
+      rec.onerror = function(ev){
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){
+          micHint.textContent = "Le micro est bloqué. Autorisez le micro dans votre navigateur, ou écrivez votre question.";
+        } else if (ev.error === "no-speech"){
+          micHint.textContent = "Je n'ai rien entendu. Touchez le micro et réessayez, ou écrivez votre question.";
+        } else {
+          micHint.textContent = "Le micro n'a pas fonctionné cette fois. Écrivez votre question, ou réessayez.";
+        }
+      };
+      rec.onend = function(){
+        listening = false;
+        micBtn.classList.remove("listening");
+        if (micHint.textContent.indexOf("Je vous écoute")===0){
+          micHint.textContent = "Vous pouvez écrire votre question ou toucher le micro pour la dire à voix haute.";
+        }
+      };
+      try{ rec.start(); }catch(e){}
+    });
+  }
+
+  /* Statut d'ouverture en direct */
+  function refreshStatus(){
+    var el = document.getElementById("status");
+    var st = openState();
+    if (st.holiday){
+      el.className = "status shut";
+      el.innerHTML = '<span class="dot"></span>Fermé aujourd\'hui (' + st.holiday + ')';
+    } else if (st.open){
+      el.className = "status open";
+      el.innerHTML = '<span class="dot"></span>Ouvert maintenant · jusqu\'à ' + fmtH(st.hours[1]);
+    } else {
+      el.className = "status shut";
+      el.innerHTML = '<span class="dot"></span>Fermé présentement · ' + DAY_NAMES[st.now.day] + ' ' +
+                     fmtH(st.hours[0]) + ' à ' + fmtH(st.hours[1]);
+    }
+  }
+  refreshStatus();
+  setInterval(refreshStatus, 60000);
+
+  addMsg("Bonjour! Je suis l'Assistant Bonne Nuit. Demandez-moi le prix d'un matelas, nos heures d'ouverture, la livraison ou nos promotions — par écrit ou au micro.", "bot");
+})();
+</script>
+</body>
+</html>
