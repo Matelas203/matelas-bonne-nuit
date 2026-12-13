@@ -1042,5 +1042,49 @@ if(vidConfort){
   }
 }
 </script>
+<script>
+/* Hauteur du catalogue envoyée à la page parente (iframe) :
+   le parent ajuste la hauteur du cadre à la hauteur réelle du document,
+   donc plus de défilement interne qui donne l'impression que ça bloque
+   sur cellulaire à la section Spéciaux de Noël. */
+(function(){
+  var derniereHauteur = 0;
+  function envoyerHauteur(force){
+    var hauteur = document.documentElement.scrollHeight;
+    if(!force && hauteur === derniereHauteur) return;
+    derniereHauteur = hauteur;
+    window.parent.postMessage({type:'mbn-catalogue-height',height:document.documentElement.scrollHeight},'*');
+  }
+  function envoyerBientot(){
+    if(window.requestAnimationFrame){ requestAnimationFrame(function(){ envoyerHauteur(true); }); }
+    setTimeout(function(){ envoyerHauteur(true); }, 50);
+    setTimeout(function(){ envoyerHauteur(true); }, 300);
+  }
+  /* Au chargement et après le rendu des produits (ce script est en fin de page) */
+  envoyerHauteur(true);
+  envoyerBientot();
+  window.addEventListener("load", envoyerBientot);
+  /* Redimensionnement de la fenêtre / rotation du cellulaire */
+  window.addEventListener("resize", envoyerBientot);
+  /* Changements de filtre, de tri, de grandeur, de guide ou de menu */
+  document.addEventListener("click", envoyerBientot, true);
+  document.addEventListener("change", envoyerBientot, true);
+  /* Tout changement de hauteur du contenu (images, filtres, tri…) */
+  if("ResizeObserver" in window){
+    var observateur = new ResizeObserver(function(){ envoyerHauteur(false); });
+    observateur.observe(document.body);
+    observateur.observe(document.documentElement);
+  }
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(envoyerBientot); }
+  /* Envois répétés pendant les premières secondes, le temps que les
+     images se chargent et que la page parente soit prête à écouter */
+  var envois = 0;
+  var intervalle = setInterval(function(){
+    envoyerHauteur(true);
+    envois++;
+    if(envois >= 20){ clearInterval(intervalle); }
+  }, 250);
+})();
+</script>
 </body>
 </html>
