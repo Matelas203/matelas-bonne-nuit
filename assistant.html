@@ -533,9 +533,8 @@
 
     // Promotions
     if (has(t,[" promo"," promotion "," special "," rabais "," solde "," taxe payee "," taxes payees "," aubaine "])){
-      return "Deux promotions en cours :\n" +
+      return "Une promotion en cours :\n" +
         "• La taxe est payée jusqu'au 31 décembre 2026.\n" +
-        "• « Taxes payées » sur les oreillers, les draps et les protège-matelas du 10 au 15 décembre 2026, en magasin seulement.\n" +
         "Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
     }
 
@@ -567,15 +566,14 @@
         "Notre Oreiller Gel est à 150 $, taxes incluses. Venez l'essayer en magasin!";
     }
     if (has(t,[" oreiller"])){
-      return "Nous avons des oreillers en magasin, dont l'Oreiller Gel à 150 $, taxes incluses. " +
-        "Et du 10 au 15 décembre 2026, les taxes sont payées sur les oreillers, en magasin seulement!";
+      return "Nous avons des oreillers en magasin, dont l'Oreiller Gel à 150 $, taxes incluses.";
     }
     if (has(t,[" protege matelas"," protege-matelas"," imperméable"," impermeable "])){
       return "Oui, un protège-matelas est très utile : il protège contre l'humidité, les taches, la poussière et l'usure prématurée, et prolonge la vie du matelas. " +
-        "Le nôtre est à 69 $, taxes incluses. Du 10 au 15 décembre 2026, les taxes sont payées sur les protège-matelas, en magasin seulement!";
+        "Le nôtre est à 69 $, taxes incluses.";
     }
     if (has(t,[" drap"])){
-      return "Oui, nous avons des draps en magasin. Du 10 au 15 décembre 2026, les taxes sont payées sur les draps, en magasin seulement. " +
+      return "Oui, nous avons des draps en magasin. " +
         "Pour les modèles et les prix, appelez-nous au " + PHONE + ".";
     }
     if (has(t,[" grandeur"," taille"," format"," simple "," double "," queen "," king "," twin "," full "])){
