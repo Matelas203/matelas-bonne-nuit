@@ -227,8 +227,8 @@
     ["Montcalm",[950,1295,1395,1750]], ["Promo spécial",[395,495,595,895]],
     ["Romance",[595,695,795,1095]], ["Thundra",[595,695,795,1095]],
     ["Sensation gel",[1050,1150,1250,1550]], ["Polysleep",[995,1250,1350,1595]],
-    ["Opéra",[950,1250,1350,1750]], ["Active gel",[1595,1695,1795,1895]],
-    ["Lavello",[1195,1495,1795,2195]], ["Vita Hybride",[1695,2095,2595,2895]],
+    ["Opéra",[950,1250,1350,1750]], ["Active gel",[1595,1695,1795,2095]],
+    ["Lavello",[1195,1495,1795,2195]], ["Vita Hybride",[1695,2095,2395,2895]],
     ["Vita",[1795,2295,2395,2995]], ["Latex 4",[1895,2595,2695,3395]],
     ["Colorado",[695,895,1095,1295]], ["Hybride Gel",[1295,1595,1795,2095]],
     ["Foam",[295,350,395,450]], ["Expresso",[525,695,895,995]],
@@ -472,6 +472,36 @@
         "✅ Vous éprouvez des engourdissements aux épaules, aux bras ou aux jambes pendant la nuit.";
     }
 
+
+    // Guide de choix selon les préférences (avant produit nommé pour les
+    // questions générales; un modèle nommé garde sa réponse prix plus bas)
+    if (!product && has(t,[" quel matelas"," lequel choisir"," que me conseillez"," me conseillez"," recommand"," sugger"," pour moi "," je dors "," position de sommeil"," sur le cote"," sur le dos"," sur le ventre"," couple "," ronfl"," reflux"," trop chaud"," chaleur "," budget "]) &&
+        !asksPrice) {
+      var pref = [];
+      if (has(t,[" sur le cote"," cote "])) pref.push("• Vous dormez sur le côté : regardez un confort semi-ferme à moelleux qui accueille épaules et hanches, par exemple Sensation gel (dès 1 050 $) ou Hybride Gel (dès 1 295 $), taxes incluses.");
+      if (has(t,[" sur le dos"," dos "])) pref.push("• Vous dormez sur le dos : un semi-ferme à ferme qui soutient la colonne, par exemple Montcalm (dès 950 $) ou Colorado (dès 695 $), taxes incluses.");
+      if (has(t,[" sur le ventre"," ventre "])) pref.push("• Vous dormez sur le ventre : plutôt ferme pour éviter que le bassin creuse, par exemple Colorado (dès 695 $) ou Montcalm (dès 950 $), taxes incluses.");
+      if (has(t,[" couple "," partenaire "," bouge "])) pref.push("• En couple : les hybrides et ressorts ensachés réduisent le transfert de mouvement, par exemple Hybride Gel (dès 1 295 $) ou Hybride Active (dès 1 395 $), taxes incluses. Le King 80 po donne plus d'espace à chacun.");
+      if (has(t,[" ronfl"," reflux"," apnee"," jambes lourdes"," circulation "])) pref.push("• Ronflement ou reflux : un lit électrique ajustable qui relève la tête peut aider. Base ajustable électrique dès 1 495 $, taxes incluses, aucun sommier nécessaire.");
+      if (has(t,[" trop chaud"," chaleur "," chaud "])) pref.push("• Vous avez chaud la nuit : les modèles avec gel restent plus frais, par exemple Sensation gel (dès 1 050 $) ou Hybride Gel (dès 1 295 $), taxes incluses.");
+      if (has(t,[" budget "," pas cher"," economique"," abordable "])) pref.push("• Petit budget : Foam dès 295 $, Promo spécial dès 395 $, Romance et Thundra dès 595 $, taxes incluses, livraison gratuite.");
+      if (!pref.length) pref.push("• Dites-moi comment vous dormez (côté, dos ou ventre), si c'est pour une personne ou un couple, et votre budget, et je vous orienterai vers les bons modèles avec leurs prix exacts.");
+      return "Pour bien vous guider :\n" + pref.join("\n") +
+        "\nLe meilleur test reste de les essayer couché en magasin, ouvert 7 jours. Vous avez 30 jours pour changer d'idée, échange ou retour gratuit. Une question précise? Appelez-nous au " + PHONE + ".";
+    }
+
+    // Différences entre types de matelas
+    if (has(t,[" difference"," differences"," comparer"," comparaison"," mousse memoire"," ressorts"," hybride ou"," gel ou"," latex ou"," ferme ou"," fermete "]) && !asksPrice) {
+      return "Voici les différences, en mots simples :\n" +
+        "• Mousse haute densité : simple et abordable, bon soutien. Exemple : Foam, dès 295 $.\n" +
+        "• Mousse mémoire et gel : épouse le corps, réduit les points de pression; le gel reste plus frais. Exemples : Sensation gel dès 1 050 $, Hybride Gel dès 1 295 $.\n" +
+        "• Ressorts ensachés : chaque ressort bouge seul, moins de transfert de mouvement en couple, bonne circulation d'air.\n" +
+        "• Hybride : ressorts plus mousse ou gel, soutien, confort et fraîcheur. Exemples : Hybride Gel, Hybride Active dès 1 395 $, Vita Hybride dès 1 695 $.\n" +
+        "• Latex : durable et frais. Exemple : Latex 4, dès 1 895 $.\n" +
+        "• Fermeté : ferme pour dos/ventre, semi-ferme le plus populaire, moelleux souvent préféré sur le côté.\n" +
+        "Tous les prix sont taxes incluses. Venez les essayer couché en magasin; une question? " + PHONE + ".";
+    }
+
     // Produit nommé (avec ou sans demande de prix)
     if (product) return productAnswer(product, sizeIdx);
 
@@ -528,13 +558,15 @@
         return "Oui! La livraison est gratuite partout au Lac-Saint-Jean, y compris dans votre secteur. " +
                "Appelez-nous au " + PHONE + " pour les détails, ou passez en magasin au 1450, rue des Érables, à Dolbeau-Mistassini.";
       }
-      return "Oui, la livraison est gratuite partout au Lac-Saint-Jean : Dolbeau-Mistassini, Alma, Roberval, Saint-Félicien, Normandin, Albanel et les environs.";
+      return "Oui, la livraison est gratuite partout au Lac-Saint-Jean : Dolbeau-Mistassini, Alma, Roberval, Saint-Félicien, Normandin, Albanel et les environs, sans minimum d'achat. En inventaire, dès le lendemain; à commander, quelques jours. On ramasse votre ancien matelas à la livraison si vous ne pouvez pas l'apporter à l'écocentre. Pour confirmer votre secteur et l'heure, appelez-nous au " + PHONE + ".";
     }
 
     // Promotions
     if (has(t,[" promo"," promotion "," special "," rabais "," solde "," taxe payee "," taxes payees "," aubaine "])){
-      return "Une promotion en cours :\n" +
-        "• La taxe est payée jusqu'au 31 décembre 2026. Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
+      if (torontoNow().dateKey <= "2026-12-31") {
+        return "Une promotion en cours :\n• La taxe est payée jusqu'au 31 décembre 2026. Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
+      }
+      return "Je n'ai pas de promotion en cours à vous annoncer. Appelez-nous au " + PHONE + " pour connaître les spéciaux du moment, ou passez en magasin, ouvert 7 jours.";
     }
 
     // Retours
@@ -724,6 +756,8 @@
     "Quel est le prix d'un Queen?",
     "Avez-vous des lits électriques?",
     "Quelles sont vos promotions?",
+    "Quel matelas me conseillez-vous?",
+    "Différence entre mousse mémoire et hybride?",
     "Prix du matelas Colorado",
     "Votre politique de retour?",
     "Reprenez-vous mon vieux matelas?",
