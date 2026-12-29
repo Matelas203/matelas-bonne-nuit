@@ -556,7 +556,7 @@
       </a>
       <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
       <div class="navlinks" id="navlinks">
-        <a href="#video">Vidéo</a>
+        
         <a href="#matelas">Matelas</a>
         <a href="#bases">Bases électriques</a>
         <a href="#guide">Guide d'achat</a>
@@ -625,22 +625,7 @@
     </div>
   </section>
 
-  <!-- VIDÉO -->
-  <section class="section" id="video" aria-label="Vidéo de présentation">
-    <div class="wrap">
-      <div class="video-frame">
-        <video id="video-confort" controls autoplay muted loop playsinline preload="none" data-src="video-confort-fr.mp4" poster="images/img-02.webp" lang="fr" aria-label="Vidéo de présentation — lecture automatique en boucle">
-          <source data-src="video-confort-fr.mp4" type="video/mp4" />
-          <track kind="captions" src="data:application/octet-stream;base64,V0VCVlRUIC0gTWF0ZWxhcyBCb25uZSBOdWl0IOKAlCBWaWTDqW8gZW4gZnJhbsOnYWlzCgowMDowMC40MDAgLS0+IDAwOjAzLjEwMApCaWVudmVudWUgY2hleiBNYXRlbGFzIEJvbm5lIE51aXQsCsOgIERvbGJlYXUtTWlzdGFzc2luaSEKCjAwOjAzLjEwMCAtLT4gMDA6MDYuNzAwClZlbmV6IGVzc2F5ZXIgbm9zIG1hdGVsYXMgZXQgbm9zCmJhc2VzIGFqdXN0YWJsZXMgw6lsZWN0cmlxdWVzLgoKMDA6MDYuNzAwIC0tPiAwMDowOS43MDAKVGF4ZXMgcGF5w6llcwpqdXNxdSdhdSAzMSBkw6ljZW1icmUhCg==" srclang="fr" label="Français" default />
-          Votre navigateur ne peut pas lire cette vidéo. <a href="video-confort-fr.mp4">Télécharger la vidéo en français</a>
-        </video>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px">
-        <a class="btn btn-brass" href="#visite">Venir l'essayer en magasin</a>
-        <a class="btn btn-outline" href="tel:+14182760947">418 276-0947</a>
-      </div>
-    </div>
-  </section>
+  
 
   <!-- VEDETTES -->
   <section class="section" style="padding-bottom:8px">
@@ -1148,11 +1133,6 @@ if(vidConfort){
   }, 250);
 })();
 </script>
-<script>
-(function(){var v=document.getElementById('video-confort');if(!v)return;var fait=false;
-function charger(){if(fait)return;fait=true;var src=v.querySelector('source');if(src&&src.dataset.src){src.src=src.dataset.src;}v.load();var p=v.play();if(p&&p.catch)p.catch(function(){});}
-if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){charger();o.disconnect();}});},{rootMargin:'400px'});o.observe(v);}else{charger();}
-v.addEventListener('click',charger);})();
-</script>
+
 </body>
 </html>
