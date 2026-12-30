@@ -244,7 +244,11 @@
     ["Liv Position",[1495,1695,1895,1995],"lit électrique"],
     ["Liv Well",[1995,2295,2495,2595],"lit électrique"],
     ["Base ajustable électrique",[1495]], ["Lit électrique à 2 têtes",[2595]],
-    ["Oreiller Gel",[150]], ["Protège-matelas",[69]], ["Base en mélamine",[250]]
+    ["Oreiller Gel",[150]], ["Oreiller PurCoolgel",[150]], ["Oreiller PurClean",[150]],
+    ["Oreiller PurLatex",[150]], ["Oreiller PurGel",[150]], ["Oreiller PurEucalyptus",[150]],
+    ["Oreiller PurLavande",[150]], ["Oreiller PurConfort Ferme",[150]], ["Oreiller PurConfort Mid",[150]],
+    ["Oreiller PurConfort Soft",[150]], ["Oreiller PurBasic",[150]],
+    ["Draps bambou biologique",[150]], ["Protège-matelas",[69]], ["Base en mélamine",[250]]
   ];
   var CITIES = ["dolbeau","mistassini","alma","roberval","saint-felicien","st-felicien","normandin",
     "albanel","girardville","saint-prime","st-prime","peribonka","sainte-monique","saint-augustin",
@@ -594,18 +598,17 @@
     }
     if (has(t,[" oreiller"]) && has(t,[" cou "," cervical"," douleur"," mal "," choisir"," quel "])){
       return "Pour les douleurs au cou, le bon oreiller dépend de votre position de sommeil : il doit garder la tête et le cou bien alignés pour réduire les tensions cervicales. " +
-        "Notre Oreiller Gel est à 150 $, taxes incluses. Venez l'essayer en magasin!";
+        "Nos oreillers sont à 150 $, taxes incluses : Oreiller Gel, PurCoolgel, PurClean, PurLatex, PurGel, PurEucalyptus, PurLavande, PurConfort Ferme, Mid ou Soft et PurBasic. Venez les essayer en magasin!";
     }
     if (has(t,[" oreiller"])){
-      return "Nous avons des oreillers en magasin, dont l'Oreiller Gel à 150 $, taxes incluses.";
+      return "Nous avons 11 oreillers à 150 $, taxes incluses : Oreiller Gel, PurCoolgel (plaque de gel), PurClean (lavable), PurLatex (latex naturel), PurGel, PurEucalyptus, PurLavande, PurConfort Ferme, Mid ou Soft et PurBasic.";
     }
     if (has(t,[" protege matelas"," protege-matelas"," imperméable"," impermeable "])){
       return "Oui, un protège-matelas est très utile : il protège contre l'humidité, les taches, la poussière et l'usure prématurée, et prolonge la vie du matelas. " +
         "Le nôtre est à 69 $, taxes incluses.";
     }
     if (has(t,[" drap"])){
-      return "Oui, nous avons des draps en magasin. " +
-        "Pour les modèles et les prix, appelez-nous au " + PHONE + ".";
+      return "Oui, nous avons des draps 100 % bambou biologique certifié à 150 $, taxes incluses : ultra respirants, très doux, au frais et au sec toute la nuit.";
     }
     if (has(t,[" grandeur"," taille"," format"," simple "," double "," queen "," king "," twin "," full "])){
       return "Nos matelas se font en quatre grandeurs :\n" +
