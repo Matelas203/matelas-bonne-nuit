@@ -572,8 +572,8 @@
 
     // Promotions
     if (has(t,[" promo"," promotion "," special "," rabais "," solde "," taxe payee "," taxes payees "," aubaine "])){
-      if (torontoNow().dateKey <= "2026-12-31") {
-        return "Une promotion en cours :\n• La taxe est payée jusqu'au 31 décembre 2026. Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
+      if (torontoNow().dateKey <= "2027-01-31") {
+        return "Une promotion en cours :\n• La taxe est payée jusqu'au dimanche 31 janvier 2027. Passez nous voir au 1450, rue des Érables, à Dolbeau-Mistassini!";
       }
       return "Je n'ai pas de promotion en cours à vous annoncer. Appelez-nous au " + PHONE + " pour connaître les spéciaux du moment, ou passez en magasin, ouvert 7 jours.";
     }
